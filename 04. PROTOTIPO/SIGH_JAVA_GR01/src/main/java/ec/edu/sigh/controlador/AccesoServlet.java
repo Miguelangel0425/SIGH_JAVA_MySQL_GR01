@@ -1,5 +1,6 @@
 package ec.edu.sigh.controlador;
 import ec.edu.sigh.modelo.AutenticacionBD;
+import ec.edu.sigh.modelo.CatalogoUsuarios;
 import ec.edu.sigh.modelo.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -9,12 +10,18 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 
 @WebServlet(urlPatterns = {"", "/acceso", "/login", "/inicio", "/salir"})
 public final class AccesoServlet extends HttpServlet {
+    private static final int MAX_INTENTOS = 5;
+    private static final Map<String, Integer> FALLOS = new ConcurrentHashMap<>();
     private final AutenticacionBD autenticacion = new AutenticacionBD();
+    private final CatalogoUsuarios usuarios = new CatalogoUsuarios();
 
     @Override
     protected void doGet(HttpServletRequest solicitud, HttpServletResponse respuesta)
@@ -32,8 +39,12 @@ public final class AccesoServlet extends HttpServlet {
             case "/inicio" -> {
                 if (usuario == null) {
                     redirigir(solicitud, respuesta, "/");
+                } else if (sesion.getAttribute(ClaveServlet.PENDIENTE) != null) {
+                    redirigir(solicitud, respuesta, "/clave");
                 } else {
-                    solicitud.setAttribute("nombre", usuario.nombre());
+                    String persona = usuarios.nombrePersona(usuario.nombre());
+                    solicitud.setAttribute("nombre", persona == null || persona.isBlank() ? usuario.nombre() : persona);
+                    solicitud.setAttribute("admin", usuarios.esAdministrador(usuario.nombre()));
                     solicitud.setAttribute("token", SesionAcceso.token(sesion));
                     mostrar(solicitud, respuesta, "/frminicio.jsp");
                 }
@@ -77,14 +88,36 @@ public final class AccesoServlet extends HttpServlet {
         }
         Optional<Usuario> usuario = autenticacion.autenticar(nombre, clave);
         if (usuario.isEmpty()) {
-            mostrarAcceso(solicitud, respuesta, nombre, "Usuario o contraseña incorrectos.");
+            boolean bloqueado = registrarFallo(nombre);
+            mostrarAcceso(solicitud, respuesta, nombre, bloqueado
+                    ? "Cuenta bloqueada por intentos fallidos. Contacta al administrador."
+                    : "Usuario o contraseña incorrectos.");
             return;
         }
+        FALLOS.remove(nombre.toLowerCase(Locale.ROOT));
 
         solicitud.changeSessionId();
         SesionAcceso.iniciar(sesion, usuario.get());
         sesion.removeAttribute("token");
-        redirigir(solicitud, respuesta, "/inicio");
+        if (usuarios.debeCambiarClave(nombre)) {
+            sesion.setAttribute(ClaveServlet.PENDIENTE, Boolean.TRUE);
+            redirigir(solicitud, respuesta, "/clave");
+        } else {
+            redirigir(solicitud, respuesta, "/inicio");
+        }
+    }
+
+    // Cuenta los fallos en memoria (sin columnas nuevas); al llegar al máximo el usuario pasa a estado B.
+    private boolean registrarFallo(String nombre) {
+        if (!"A".equals(usuarios.estado(nombre))) {
+            return false;
+        }
+        String clave = nombre.toLowerCase(Locale.ROOT);
+        if (FALLOS.merge(clave, 1, Integer::sum) >= MAX_INTENTOS) {
+            FALLOS.remove(clave);
+            return usuarios.cambiarEstado(nombre, 'B');
+        }
+        return false;
     }
 
     private void mostrarAcceso(HttpServletRequest solicitud, HttpServletResponse respuesta, String nombre, String error)
