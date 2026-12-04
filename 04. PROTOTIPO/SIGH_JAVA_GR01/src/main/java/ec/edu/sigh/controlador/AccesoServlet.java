@@ -44,7 +44,6 @@ public final class AccesoServlet extends HttpServlet {
                 } else {
                     String persona = usuarios.nombrePersona(usuario.nombre());
                     solicitud.setAttribute("nombre", persona == null || persona.isBlank() ? usuario.nombre() : persona);
-                    solicitud.setAttribute("admin", usuarios.esAdministrador(usuario.nombre()));
                     solicitud.setAttribute("token", SesionAcceso.token(sesion));
                     mostrar(solicitud, respuesta, "/frminicio.jsp");
                 }

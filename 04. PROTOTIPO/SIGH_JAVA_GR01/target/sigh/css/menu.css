@@ -1,0 +1,90 @@
+/* Menú dinámico SIGH: barra superior con subsistemas y desplegables. */
+body:has(.menu-sigh) { align-content: start; }
+
+.menu-sigh {
+    position: relative;
+    z-index: 50;
+    width: min(100%, 1060px);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+    padding: 6px 14px;
+    border-radius: 14px;
+    background: #fbfcff;
+    border: 1px solid #e3ebf1;
+    box-shadow: 0 10px 30px #110c2e55;
+    color: #123533;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.menu-marca { display: flex; align-items: center; gap: 8px; color: #0e625c; font-weight: 800; letter-spacing: .06em; text-decoration: none; }
+.menu-escudo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #0e625c; color: #fff; font-size: .9rem; }
+
+.menu-barra { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.menu-item { position: relative; }
+
+.menu-boton {
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .92rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.menu-boton:hover, .menu-boton[aria-expanded="true"], .menu-item:focus-within > .menu-boton { background: #e7f2f1; color: #0e625c; }
+.menu-sin-acceso > .menu-boton { color: #7a8b88; font-weight: 600; }
+
+.menu-desplegable {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 250px;
+    padding: 8px;
+    border: 1px solid #d6e5e4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 16px 40px #110c2e44;
+}
+.menu-derecha { left: auto; right: 0; }
+.menu-item.abierto > .menu-desplegable { display: block; }
+@media (hover: hover) { .menu-item:hover > .menu-desplegable { display: block; } }
+
+.menu-desplegable a, .menu-enlace, .menu-pronto {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #123533;
+    font: inherit;
+    font-size: .9rem;
+    text-align: left;
+    text-decoration: none;
+}
+.menu-desplegable a, .menu-enlace { cursor: pointer; }
+.menu-desplegable a:hover, .menu-enlace:hover { background: #e7f2f1; color: #0e625c; }
+.menu-pronto { color: #8a9a97; cursor: not-allowed; }
+.menu-pronto small { margin-left: 6px; font-size: .72rem; }
+.menu-desplegable form { margin: 0; }
+.menu-desplegable hr { margin: 6px 4px; border: 0; border-top: 1px solid #e1eae9; }
+.menu-grupo { margin: 8px 10px 4px; color: #0e625c; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.menu-grupo:first-child { margin-top: 2px; }
+
+.menu-dialogo { max-width: 360px; border: 0; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px #110c2e88; }
+.menu-dialogo::backdrop { background: #110c2e99; }
+.menu-dialogo h2 { margin: 0 0 8px; }
+
+@media (max-width: 720px) {
+    .menu-desplegable { position: static; box-shadow: none; min-width: 0; }
+    .menu-derecha { right: auto; }
+    .menu-item { flex: 1 1 100%; }
+    .menu-boton { width: 100%; text-align: left; }
+}
+@media print { .menu-sigh { display: none; } }

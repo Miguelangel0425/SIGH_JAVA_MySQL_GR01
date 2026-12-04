@@ -116,10 +116,11 @@ public final class PersonaServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             cargas = -1;
         }
-        // Documento: se elige cédula o pasaporte y se llena solo uno de los dos campos de la tabla.
+        // Documento (opcional): se elige cédula o pasaporte y se llena solo uno de los dos campos de la tabla.
         String tipoDoc = "PASAPORTE".equals(solicitud.getParameter("tipoDocumento")) ? "PASAPORTE"
                 : "CEDULA".equals(solicitud.getParameter("tipoDocumento")) ? "CEDULA" : "";
         String documento = nulo(solicitud.getParameter("documento"));
+        // Sin tipo o sin número: la persona queda sin documento (ambos campos nulos).
         String cedula = "CEDULA".equals(tipoDoc) ? documento : null;
         String pasaporte = "PASAPORTE".equals(tipoDoc) ? documento : null;
         solicitud.setAttribute("tipoDocumento", tipoDoc);
@@ -182,11 +183,9 @@ public final class PersonaServlet extends HttpServlet {
         if (e.fechaNacimiento() == null || e.fechaNacimiento().isAfter(LocalDate.now())) {
             return "La fecha de nacimiento es obligatoria y no puede ser futura.";
         }
-        if ((e.cedula() == null) == (e.pasaporte() == null)) {
-            return "Selecciona el tipo de documento e ingresa su número (cédula o pasaporte, solo uno).";
-        }
-        if (e.cedula() != null && !e.cedula().matches("[0-9]{10}")) {
-            return "La cédula debe tener 10 dígitos.";
+        // El documento es opcional; si se ingresa, debe ser válido.
+        if (e.cedula() != null && !cedulaValida(e.cedula())) {
+            return "La cédula no es válida (10 dígitos, verificación módulo 10).";
         }
         if (e.pasaporte() != null && !e.pasaporte().matches("[A-Za-z0-9]{1,15}")) {
             return "El pasaporte debe tener hasta 15 letras o números.";
@@ -252,5 +251,25 @@ public final class PersonaServlet extends HttpServlet {
 
     private static String vacio(String texto, String porDefecto) {
         return texto == null || texto.isBlank() ? porDefecto : texto.strip();
+    }
+
+    // Cédula ecuatoriana: provincia 01-24 o 30, tercer dígito < 6 y dígito verificador módulo 10.
+    static boolean cedulaValida(String cedula) {
+        if (cedula == null || !cedula.matches("[0-9]{10}")) {
+            return false;
+        }
+        int provincia = Integer.parseInt(cedula.substring(0, 2));
+        if ((provincia < 1 || provincia > 24) && provincia != 30) {
+            return false;
+        }
+        if (cedula.charAt(2) - '0' >= 6) {
+            return false;
+        }
+        int suma = 0;
+        for (int i = 0; i < 9; i++) {
+            int v = (cedula.charAt(i) - '0') * (i % 2 == 0 ? 2 : 1);
+            suma += v > 9 ? v - 9 : v;
+        }
+        return (10 - suma % 10) % 10 == cedula.charAt(9) - '0';
     }
 }

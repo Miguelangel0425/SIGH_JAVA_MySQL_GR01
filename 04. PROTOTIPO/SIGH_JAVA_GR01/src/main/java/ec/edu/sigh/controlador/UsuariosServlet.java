@@ -65,7 +65,7 @@ public final class UsuariosServlet extends HttpServlet {
             }
             case "restablecer" -> {
                 String login = texto(solicitud, "login");
-                boolean auto = "1".equals(solicitud.getParameter("auto"));
+                boolean auto = "1".equals(solicitud.getParameter("auto")) && catalogo.esAdministrador(yo);
                 String clave = auto ? CatalogoUsuarios.generarClave() : solicitud.getParameter("clave");
                 String error = auto ? null : validarClave(clave, solicitud.getParameter("repetir"));
                 if (!LOGIN.matcher(login).matches() || catalogo.estado(login) == null) {
@@ -84,7 +84,7 @@ public final class UsuariosServlet extends HttpServlet {
             }
             case "crear" -> {
                 String persona = texto(solicitud, "persona");
-                boolean auto = "1".equals(solicitud.getParameter("auto"));
+                boolean auto = "1".equals(solicitud.getParameter("auto")) && catalogo.esAdministrador(yo);
                 String login = texto(solicitud, "login");
                 String pie = texto(solicitud, "piefir");
                 String clave = solicitud.getParameter("clave");

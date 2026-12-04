@@ -12,20 +12,12 @@
     <link rel="stylesheet" href="${base}/css/persona.css">
 </head>
 <body>
+    <jsp:include page="/WEB-INF/menu.jsp" />
     <main class="gestion ficha">
         <header class="gestion-cabecera">
             <div>
                 <p class="gestion-etiqueta">SIGH · SUBSISTEMA DE PERSONAL</p>
                 <h1>Mantenimiento de Personal</h1>
-            </div>
-            <div class="gestion-acciones no-imprimir">
-                <a class="enlace-personal" href="${base}/inicio">Inicio</a>
-                <a class="enlace-personal" href="${base}/departamentos">Departamentos</a>
-                <a class="enlace-personal" href="${base}/cargos">Cargos</a>
-                <form action="${base}/salir" method="post">
-                    <input type="hidden" name="token" value="${token}">
-                    <button class="accion" type="submit">Cerrar sesión</button>
-                </form>
             </div>
         </header>
 
@@ -108,18 +100,19 @@
 
                         <section id="identificacion" class="panel-pestana" role="tabpanel" aria-labelledby="t-identificacion">
                             <h2 class="solo-imprimir">Identificación y contacto</h2>
-                            <c:set var="tipoDoc" value="${not empty tipoDocumento ? tipoDocumento : (not empty persona.pasaporte and empty persona.cedula ? 'PASAPORTE' : 'CEDULA')}" />
+                            <c:set var="tipoDoc" value="${not empty tipoDocumento ? tipoDocumento : (not empty persona.cedula ? 'CEDULA' : (not empty persona.pasaporte ? 'PASAPORTE' : ''))}" />
                             <div class="campo">
                                 <label for="tipoDocumento">Tipo de documento</label>
-                                <select id="tipoDocumento" name="tipoDocumento" required>
+                                <select id="tipoDocumento" name="tipoDocumento">
+                                    <option value="" ${empty tipoDoc ? 'selected' : ''}>Sin documento</option>
                                     <option value="CEDULA" ${tipoDoc eq 'CEDULA' ? 'selected' : ''}>Cédula</option>
                                     <option value="PASAPORTE" ${tipoDoc eq 'PASAPORTE' ? 'selected' : ''}>Pasaporte</option>
                                 </select>
                             </div>
                             <div class="campo">
-                                <label for="documento" id="etiqueta-documento">${tipoDoc eq 'PASAPORTE' ? 'Número de pasaporte' : 'Número de cédula'}</label>
+                                <label for="documento" id="etiqueta-documento">${tipoDoc eq 'PASAPORTE' ? 'Número de pasaporte' : (tipoDoc eq 'CEDULA' ? 'Número de cédula' : 'Número de documento')}</label>
                                 <input id="documento" name="documento" value="<c:out value='${empty persona.cedula ? persona.pasaporte : persona.cedula}' />"
-                                       maxlength="${tipoDoc eq 'PASAPORTE' ? 15 : 10}" pattern="${tipoDoc eq 'PASAPORTE' ? '[A-Za-z0-9]{1,15}' : '[0-9]{10}'}" required>
+                                       maxlength="${tipoDoc eq 'PASAPORTE' ? 15 : 10}" pattern="${tipoDoc eq 'PASAPORTE' ? '[A-Za-z0-9]{1,15}' : '[0-9]{10}'}">
                             </div>
                             <div class="campo campo-ancho">
                                 <label for="email">Correo electrónico</label>
@@ -179,6 +172,6 @@
             </c:if>
         </div>
     </main>
-    <script src="${base}/js/persona.js"></script>
+    <script src="${base}/js/persona.js?v=3"></script>
 </body>
 </html>

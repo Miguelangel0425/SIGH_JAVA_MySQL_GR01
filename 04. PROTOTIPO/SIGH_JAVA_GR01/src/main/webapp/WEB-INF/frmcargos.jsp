@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="${base}/css/departamentos.css">
 </head>
 <body>
+    <jsp:include page="/WEB-INF/menu.jsp" />
     <main class="gestion">
         <header class="gestion-cabecera">
             <div>
@@ -18,14 +19,7 @@
                 <p class="gestion-texto">Administra los cargos del hospital y su departamento.</p>
             </div>
             <div class="gestion-acciones">
-                <a class="enlace-personal" href="${base}/inicio">Inicio</a>
-                <a class="enlace-personal" href="${base}/departamentos">Departamentos</a>
-                <a class="enlace-personal" href="${base}/persona">Personas</a>
                 <a class="enlace-personal" href="${base}/reporte?r=cargos&amp;departamento=${filtro}" target="_blank" rel="noopener">Reporte PDF</a>
-                <form action="${base}/salir" method="post">
-                    <input type="hidden" name="token" value="${token}">
-                    <button class="accion" type="submit">Cerrar sesión</button>
-                </form>
             </div>
         </header>
         <div class="gestion-contenido">
