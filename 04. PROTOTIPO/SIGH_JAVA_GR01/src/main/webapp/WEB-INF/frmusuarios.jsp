@@ -8,23 +8,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Usuarios | SIGH</title>
     <link rel="stylesheet" href="${base}/css/departamentos.css">
-    <link rel="stylesheet" href="${base}/css/asignacion.css">
+    <link rel="stylesheet" href="${base}/css/acceso.css">
 </head>
 <body>
+    <jsp:include page="/WEB-INF/menu.jsp" />
     <main class="gestion">
         <header class="gestion-cabecera">
             <div>
                 <p class="gestion-etiqueta">SIGH · SUBSISTEMA DE SEGURIDAD</p>
                 <h1>Usuarios</h1>
                 <p class="gestion-texto">Registra accesos, restablece contraseñas y administra el estado.</p>
-            </div>
-            <div class="gestion-acciones">
-                <a class="enlace-personal" href="${base}/inicio">Inicio</a>
-                <a class="enlace-personal" href="${base}/asignacion">Asignar perfiles</a>
-                <form action="${base}/salir" method="post">
-                    <input type="hidden" name="token" value="${token}">
-                    <button class="accion" type="submit">Cerrar sesión</button>
-                </form>
             </div>
         </header>
         <div class="gestion-contenido">
@@ -78,7 +71,9 @@
                             <input type="hidden" name="token" value="${token}">
                             <input type="hidden" name="accion" value="restablecer">
                             <input type="hidden" name="login" value="${objetivo}">
+                            <c:if test="${admin}">
                             <label class="auto"><input type="checkbox" id="auto" name="auto" value="1" checked> Generar contraseña automáticamente</label>
+                            </c:if>
                             <div class="campo manual">
                                 <label for="clave">Contraseña temporal</label>
                                 <input id="clave" name="clave" type="password" minlength="8" maxlength="64" autocomplete="new-password" required>
@@ -97,15 +92,19 @@
                             <input type="hidden" name="token" value="${token}">
                             <input type="hidden" name="accion" value="crear">
                             <div class="campo">
-                                <label for="persona">Persona</label>
+                                <label for="buscar-persona">Persona</label>
+                                <input id="buscar-persona" type="search" placeholder="Buscar por apellidos, nombres o código" autocomplete="off" hidden>
                                 <select id="persona" name="persona" required>
                                     <option value="">Selecciona una persona sin usuario</option>
                                     <c:forEach var="p" items="${personas}">
                                         <option value="${p.codigo}" ${p.codigo eq persona ? 'selected' : ''}><c:out value="${p.codigo}" /> - <c:out value="${p.descripcion}" /></option>
                                     </c:forEach>
                                 </select>
+                                <p class="gestion-texto" id="resultado-persona" aria-live="polite" hidden></p>
                             </div>
+                            <c:if test="${admin}">
                             <label class="auto"><input type="checkbox" id="auto" name="auto" value="1" checked> Generar usuario y contraseña automáticamente</label>
+                            </c:if>
                             <div class="campo manual">
                                 <label for="login">Usuario</label>
                                 <input id="login" name="login" value="<c:out value='${login}' />" minlength="3" maxlength="64" required>
@@ -129,6 +128,6 @@
             </section>
         </div>
     </main>
-    <script src="${base}/js/usuarios.js"></script>
+    <script src="${base}/js/usuarios.js?v=2"></script>
 </body>
 </html>

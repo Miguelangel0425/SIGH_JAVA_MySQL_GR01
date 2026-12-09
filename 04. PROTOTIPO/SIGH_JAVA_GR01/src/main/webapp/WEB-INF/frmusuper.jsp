@@ -11,19 +11,13 @@
     <link rel="stylesheet" href="${base}/css/asignacion.css">
 </head>
 <body>
+    <jsp:include page="/WEB-INF/menu.jsp" />
     <main class="gestion">
         <header class="gestion-cabecera">
             <div>
                 <p class="gestion-etiqueta">SIGH · SUBSISTEMA DE SEGURIDAD</p>
                 <h1>Asignar usuarios a perfil</h1>
                 <p class="gestion-texto">Elige un perfil y mueve los usuarios entre disponibles y asignados.</p>
-            </div>
-            <div class="gestion-acciones">
-                <a class="enlace-personal" href="${base}/inicio">Inicio</a>
-                <form action="${base}/salir" method="post">
-                    <input type="hidden" name="token" value="${token}">
-                    <button class="accion" type="submit">Cerrar sesión</button>
-                </form>
             </div>
         </header>
         <section class="asig">

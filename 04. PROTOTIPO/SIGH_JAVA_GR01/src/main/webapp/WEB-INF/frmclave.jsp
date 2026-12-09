@@ -8,9 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cambiar contraseña | SIGH</title>
     <link rel="stylesheet" href="${base}/css/departamentos.css">
-    <link rel="stylesheet" href="${base}/css/asignacion.css">
+    <link rel="stylesheet" href="${base}/css/acceso.css">
 </head>
 <body>
+    <jsp:include page="/WEB-INF/menu.jsp" />
     <main class="gestion clave">
         <header class="gestion-cabecera">
             <div>

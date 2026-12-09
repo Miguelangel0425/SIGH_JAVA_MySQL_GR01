@@ -1,5 +1,7 @@
 <%@ tag pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ attribute name="titulo" required="true" %>
+<%@ attribute name="menu" required="false" %>
 <!doctype html>
 <html lang="es">
 <head>
@@ -11,6 +13,7 @@
     <script src="${pageContext.request.contextPath}/js/acceso.js" defer></script>
 </head>
 <body>
+    <c:if test="${menu eq 'true'}"><jsp:include page="/WEB-INF/menu.jsp" /></c:if>
     <main class="portal">
         <aside class="campus" aria-label="Edición inspirada en Monsters University">
             <img class="mascota" src="${pageContext.request.contextPath}/resources/sullivan.png" alt="Sullivan con bata médica y estetoscopio" width="545" height="817">
