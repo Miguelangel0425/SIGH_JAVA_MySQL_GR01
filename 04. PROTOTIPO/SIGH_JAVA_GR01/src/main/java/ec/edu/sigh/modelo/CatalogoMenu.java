@@ -23,6 +23,8 @@ public final class CatalogoMenu {
             Map.entry("1R2", "/reporte?r=cargos"),
             Map.entry("1R3", "/reporte?r=personas"),
             Map.entry("3B2", "/usuarios"),
+            Map.entry("4B2", "/especialidades"),
+            Map.entry("4B3", "/pacientes"),
             Map.entry("3B3", "/perfiles"),
             Map.entry("3P1", "/clave"),
             Map.entry("3P2", "/asignacion"),
@@ -42,6 +44,8 @@ public final class CatalogoMenu {
             case "/persona", "/foto" -> "1B3";
             case "/usuarios" -> "3B2";
             case "/perfiles" -> "3B3";
+            case "/especialidades" -> "4B2";
+            case "/pacientes" -> "4B3";
             case "/asignacion" -> "3P2";
             case "/opciones" -> "3P3";
             case "/construccion" -> parametro != null && parametro.matches("[0-9][BPR][0-9]") ? parametro : null;

@@ -1,0 +1,10 @@
+.pac-formulario { margin: 0 0 8px; border-bottom: 1px solid #d6e5e4; }
+.pac-seccion { margin: 22px 0 10px; color: #0e625c; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.pac-seccion:first-of-type { margin-top: 4px; }
+.pac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; }
+.pac-grid .campo + .campo { margin-top: 0; }
+.pac-ancho { grid-column: 1 / -1; }
+.pac-guardar { max-width: 320px; }
+.pac-listado { padding: 20px 24px 28px; }
+.pac-buscar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+.pac-buscar input { flex: 1 1 280px; min-height: 44px; padding: 10px 13px; border: 1px solid #bacfc8; border-radius: 9px; font: inherit; }
